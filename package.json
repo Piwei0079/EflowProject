@@ -1,0 +1,10 @@
+{
+    "name": "eflowproject",
+    "private": true,
+    "workspaces": ["apps/*", "packages/*"],
+    "scripts": {
+        "dev:front":"npm run dev -w @eflowproject/front",
+        "dev:back": "npm run dev -w @eflowproject/back"
+
+    }
+}
