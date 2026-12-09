@@ -1,10 +1,20 @@
 {
     "name": "eflowproject",
     "private": true,
-    "workspaces": ["apps/*", "packages/*"],
+    "workspaces": [
+        "apps/*",
+        "packages/*"
+    ],
+    "overrides": {
+        "effect": "^3.22.6"
+    },
     "scripts": {
-        "dev:front":"npm run dev -w @eflowproject/front",
+        "dev:front": "npm run dev -w @eflowproject/front",
         "dev:back": "npm run dev -w @eflowproject/back"
-
+    },
+    "allowScripts": {
+        "prisma@7.10.1": true,
+        "@prisma/engines@7.10.1": true,
+        "esbuild@0.28.2": true
     }
 }
