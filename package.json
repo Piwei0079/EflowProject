@@ -12,7 +12,9 @@
     "dev:front": "npm run dev -w @eflowproject/front",
     "dev:back": "npm run dev -w @eflowproject/back",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "allowScripts": {
     "prisma@7.10.1": true,
