@@ -1,5 +1,7 @@
 import express from 'express'
 import { prisma } from './lib/prisma'
+import { errorHandler, notFoundHandler } from './middlewares/error-handler'
+import { authRouter } from './modules/auth/auth.routes'
 
 export function createApp() {
   const app = express()
@@ -14,6 +16,11 @@ export function createApp() {
       res.status(503).json({ status: 'error', database: 'down' })
     }
   })
+
+  app.use('/api/auth', authRouter)
+
+  app.use(notFoundHandler)
+  app.use(errorHandler)
 
   return app
 }
