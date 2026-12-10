@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs'
-import type { RegisterInput } from '@eflowproject/shared'
+import type { LoginInput, RegisterInput } from '@eflowproject/shared'
 import { Prisma } from '../../generated/prisma/client'
 import { AppError } from '../../lib/errors'
 import { prisma } from '../../lib/prisma'
@@ -18,8 +18,28 @@ export async function registerUser(input: RegisterInput) {
     })
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-      throw new AppError(409, 'EMAIL_TAKEN', 'Un compte existe déjà avec cette adresse e-mail')
+      throw new AppError(409, 'EMAIL_TAKEN', 'Un compte existe deja avec cette adresse e-mail')
     }
     throw err
   }
+}
+
+// Hash factice : bcrypt tourne meme si l'email n'existe pas,
+// sinon le temps de reponse revele quels emails ont un compte
+
+const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', BCRYPT_ROUNDS)
+
+export async function loginUser({ email, password }: LoginInput) {
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { ...publicUserSelect, passwordHash: true },
+  })
+
+  const passwordOK = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH)
+  if (!user || !passwordOK) {
+    throw new AppError(401, 'INVALID_CREDENTIALS', 'Email ou mot de passe incorrect')
+  }
+
+  const { passwordHash: _passwordHash, ...publicUser } = user
+  return publicUser
 }
