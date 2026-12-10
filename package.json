@@ -1,20 +1,25 @@
 {
-    "name": "eflowproject",
-    "private": true,
-    "workspaces": [
-        "apps/*",
-        "packages/*"
-    ],
-    "overrides": {
-        "effect": "^3.22.6"
-    },
-    "scripts": {
-        "dev:front": "npm run dev -w @eflowproject/front",
-        "dev:back": "npm run dev -w @eflowproject/back"
-    },
-    "allowScripts": {
-        "prisma@7.10.1": true,
-        "@prisma/engines@7.10.1": true,
-        "esbuild@0.28.2": true
-    }
+  "name": "eflowproject",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "overrides": {
+    "effect": "^3.22.6"
+  },
+  "scripts": {
+    "dev:front": "npm run dev -w @eflowproject/front",
+    "dev:back": "npm run dev -w @eflowproject/back",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  }
 }
