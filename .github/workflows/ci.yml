@@ -31,6 +31,7 @@ jobs:
 
     env:
       DATABASE_URL: postgresql://eflow:eflow_ci@localhost:5433/eflow_test
+      JWT_ACCESS_SECRET: ci-only-secret-not-used-anywhere-else-0123456789abcdef
 
     steps:
       - uses: actions/checkout@v5
