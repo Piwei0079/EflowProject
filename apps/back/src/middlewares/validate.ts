@@ -7,11 +7,11 @@ export function validate(schema: z.ZodType): RequestHandler {
     const result = schema.safeParse(req.body)
 
     if (!result.success) {
-      const { fieldErrors } = z.flattenError(result.error)
+      const { formErrors, fieldErrors } = z.flattenError(result.error)
       throw new AppError(
         400,
         'VALIDATION_ERROR',
-        'Données invalides',
+        formErrors[0] ?? 'Données invalides',
         fieldErrors as Record<string, string[]>,
       )
     }

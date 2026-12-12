@@ -1,5 +1,10 @@
 import bcrypt from 'bcryptjs'
-import type { LoginInput, RegisterInput } from '@eflowproject/shared'
+import type {
+  ChangePasswordInput,
+  LoginInput,
+  RegisterInput,
+  UpdateMeInput,
+} from '@eflowproject/shared'
 import { Prisma } from '../../generated/prisma/client'
 import { AppError } from '../../lib/errors'
 import { prisma } from '../../lib/prisma'
@@ -7,6 +12,9 @@ import { prisma } from '../../lib/prisma'
 const BCRYPT_ROUNDS = 12
 
 export const publicUserSelect = { id: true, name: true, email: true, createdAt: true } as const
+
+const emailTaken = () =>
+  new AppError(409, 'EMAIL_TAKEN', 'Un compte existe deja avec cette adresse e-mail')
 
 export async function registerUser(input: RegisterInput) {
   const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS)
@@ -18,7 +26,7 @@ export async function registerUser(input: RegisterInput) {
     })
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-      throw new AppError(409, 'EMAIL_TAKEN', 'Un compte existe deja avec cette adresse e-mail')
+      throw emailTaken()
     }
     throw err
   }
@@ -53,4 +61,51 @@ export async function getMe(userId: string) {
     throw new AppError(401, 'UNAUTHENTICATED', 'Authentification requise')
   }
   return user
+}
+
+export async function updateMe(userId: string, input: UpdateMeInput) {
+  try {
+    return await prisma.user.update({
+      where: { id: userId },
+      data: { name: input.name, email: input.email },
+      select: publicUserSelect,
+    })
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError) {
+      if (err.code === 'P2002') throw emailTaken()
+      if (err.code === 'P2025') {
+        throw new AppError(401, 'UNAUTHENTICATED', 'Authentification requise')
+      }
+    }
+    throw err
+  }
+}
+
+export async function changePassword(
+  userId: string,
+  { currentPassword, newPassword }: ChangePasswordInput,
+) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { passwordHash: true },
+  })
+  if (!user) {
+    throw new AppError(401, 'UNAUTHENTICATED', 'Authentification requise')
+  }
+
+  const currentOk = await bcrypt.compare(currentPassword, user.passwordHash)
+  if (!currentOk) {
+    throw new AppError(400, 'INVALID_CURRENT_PASSWORD', 'Mot de passe actuel incorrect')
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS)
+
+  // Tout ou rien : nouveau mot de passe + revocation de toutes les sessions
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: userId }, data: { passwordHash } }),
+    prisma.refreshToken.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    }),
+  ])
 }
