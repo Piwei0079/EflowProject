@@ -161,4 +161,16 @@ describe('POST /api/auth/refresh et /api/auth/logout', () => {
 
     expect(res.status).toBe(401)
   })
+
+  it('SEC-AUTH-19 : un token revoque par logout ne deconnecte pas les autres appareils', async () => {
+    const otherDevice = await request(app)
+      .post('/api/auth/login')
+      .send({ email: account.email, password: account.password })
+    const otherToken = cookieValue(getCookie(otherDevice, 'refresh_token'))
+
+    await request(app).post('/api/auth/logout').set('Cookie', `refresh_token=${refreshToken}`)
+
+    expect((await refreshWith(refreshToken)).status).toBe(401)
+    expect((await refreshWith(otherToken)).status).toBe(204)
+  })
 })

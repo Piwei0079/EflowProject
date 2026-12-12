@@ -31,12 +31,13 @@ export async function rotateRefreshToken(token: unknown) {
   // Revocation atomique : si deux requetes envoient le meme token, une seule gagne
   const { count } = await prisma.refreshToken.updateMany({
     where: { id: stored.id, revokedAt: null },
-    data: { revokedAt: new Date() },
+    data: { revokedAt: new Date(), rotated: true },
   })
 
   if (count === 0) {
-    // Token deja utilise : probablement vole -> on coupe toutes les sessions
-    await revokeAllRefreshTokens(stored.userId)
+    // Deja remplace par une rotation et rejoue : vol probable -> on coupe toutes les sessions
+    // (revoque par logout ou changement de mot de passe : simple 401)
+    if (stored.rotated) await revokeAllRefreshTokens(stored.userId)
     throw invalidRefreshToken()
   }
 
