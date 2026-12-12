@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { authMessages, loginSchema, registerSchema } from '../src'
+import {
+  authMessages,
+  loginSchema,
+  registerSchema,
+  changePasswordSchema,
+  updateMeSchema,
+} from '../src'
 
 const valid = { name: 'kevin', email: 'kevin@example.com', password: 'Kwhbfc6%?dfY' }
 
@@ -93,5 +99,66 @@ describe('loginSchema', () => {
   it("UNIT-AUTH-15 : accepte un mot de passe qui ne respecte pas les regles d'inscription", () => {
     const result = loginSchema.safeParse({ email: valid.email, password: 'abc' })
     expect(result.success).toBe(true)
+  })
+})
+
+describe('updateMeSchema', () => {
+  it('UNIT-AUTH-16 : accepte uniquement le nom', () => {
+    const result = updateMeSchema.safeParse({ name: 'Kevin Martin' })
+    expect(result.success).toBe(true)
+  })
+
+  it("UNIT-AUTH-17 : accepte uniquement l'email et le normalise", () => {
+    const result = updateMeSchema.parse({ email: '  Kevin.Martin@Example.COM ' })
+    expect(result.email).toBe('kevin.martin@example.com')
+  })
+
+  it('UNIT-AUTH-18 : refuse un objet vide', () => {
+    const result = updateMeSchema.safeParse({})
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0].message).toBe(authMessages.updateEmpty)
+  })
+
+  it('UNIT-AUTH-19 : refuse un nom de 101 caracteres', () => {
+    const result = updateMeSchema.safeParse({ name: 'a'.repeat(101) })
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0].message).toBe(authMessages.nameTooLong)
+  })
+
+  it('UNIT-AUTH-20 : ignore les champs non modifiables (password, id)', () => {
+    const result = updateMeSchema.parse({ name: 'Kevin', password: 'Hack1234567!', id: 'x' })
+    expect(result).toEqual({ name: 'Kevin' })
+  })
+})
+
+describe('changePasswordSchema', () => {
+  const validChange = { currentPassword: valid.password, newPassword: 'N0uveau-mot-de-passe' }
+
+  it('UNIT-AUTH-21 : accepte un changement valide', () => {
+    expect(changePasswordSchema.safeParse(validChange).success).toBe(true)
+  })
+
+  it('UNIT-AUTH-22 : refuse un nouveau mot de passe qui ne respecte pas les regles', () => {
+    const result = changePasswordSchema.safeParse({ ...validChange, newPassword: 'abcdef1etuhrtj' })
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0].path).toEqual(['newPassword'])
+    expect(result.error?.issues[0].message).toBe(authMessages.passwordNoSpecial)
+  })
+
+  it("UNIT-AUTH-23 : refuse un nouveau mot de passe identique a l'actuel", () => {
+    const result = changePasswordSchema.safeParse({
+      currentPassword: validChange.newPassword,
+      newPassword: validChange.newPassword,
+    })
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0].path).toEqual(['newPassword'])
+    expect(result.error?.issues[0].message).toBe(authMessages.passwordUnchanged)
+  })
+
+  it('UNIT-AUTH-24 : refuse un mot de passe actuel vide', () => {
+    const result = changePasswordSchema.safeParse({ ...validChange, currentPassword: '' })
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0].path).toEqual(['currentPassword'])
+    expect(result.error?.issues[0].message).toBe(authMessages.passwordRequired)
   })
 })

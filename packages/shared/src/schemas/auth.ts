@@ -10,6 +10,8 @@ export const authMessages = {
   passwordNoLetter: 'Le mot de passe doit contenir au moins une lettre',
   passwordNoDigit: 'Le mot de passe doit contenir au moins un chiffre',
   passwordNoSpecial: 'Le mot de passe doit contenir au moins un caractere special',
+  updateEmpty: 'Au moins un champ doit etre modifie',
+  passwordUnchanged: "Le nouveau mot de passe doit etre different de l'actuel",
 } as const
 
 export const emailSchema = z
@@ -26,12 +28,14 @@ export const passwordSchema = z
   .regex(/\d/, authMessages.passwordNoDigit)
   .regex(/[^A-Za-z0-9]/, authMessages.passwordNoSpecial)
 
+export const nameSchema = z
+  .string(authMessages.nameRequired)
+  .trim()
+  .min(1, authMessages.nameRequired)
+  .max(100, authMessages.nameTooLong)
+
 export const registerSchema = z.object({
-  name: z
-    .string(authMessages.nameRequired)
-    .trim()
-    .min(1, authMessages.nameRequired)
-    .max(100, authMessages.nameTooLong),
+  name: nameSchema,
   email: emailSchema,
   password: passwordSchema,
 })
@@ -41,5 +45,26 @@ export const loginSchema = z.object({
   password: z.string(authMessages.passwordRequired).min(1, authMessages.passwordRequired),
 })
 
+export const updateMeSchema = z
+  .object({
+    name: nameSchema.optional(),
+    email: emailSchema.optional(),
+  })
+  .refine((data) => data.name !== undefined || data.email !== undefined, {
+    message: authMessages.updateEmpty,
+  })
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string(authMessages.passwordRequired).min(1, authMessages.passwordRequired),
+    newPassword: passwordSchema,
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    message: authMessages.passwordUnchanged,
+    path: ['newPassword'],
+  })
+
 export type RegisterInput = z.infer<typeof registerSchema>
 export type LoginInput = z.infer<typeof loginSchema>
+export type UpdateMeInput = z.infer<typeof updateMeSchema>
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>

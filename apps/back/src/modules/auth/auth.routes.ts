@@ -1,8 +1,13 @@
 import { Router } from 'express'
 import { validate } from '../../middlewares/validate'
-import { loginSchema, registerSchema } from '@eflowproject/shared'
+import {
+  loginSchema,
+  registerSchema,
+  changePasswordSchema,
+  updateMeSchema,
+} from '@eflowproject/shared'
 import { signAccessToken } from '../../lib/jwt'
-import { loginUser, registerUser, getMe } from './auth.service'
+import { loginUser, registerUser, getMe, changePassword, updateMe } from './auth.service'
 import { requireAuth } from '../../middlewares/requires-auth'
 import { clearAuthCookies, setAccessCookie, setRefreshCookie, startSession } from './auth.cookies'
 import { revokeRefreshToken, rotateRefreshToken } from './refresh-token.service'
@@ -36,5 +41,17 @@ authRouter.post('/refresh', async (req, res) => {
 authRouter.post('/logout', async (req, res) => {
   await revokeRefreshToken(req.cookies?.refresh_token)
   clearAuthCookies(res)
+  res.status(204).end()
+})
+
+authRouter.patch('/me', requireAuth, validate(updateMeSchema), async (req, res) => {
+  const user = await updateMe(req.userId!, req.body)
+  res.json({ user })
+})
+
+authRouter.patch('/me/password', requireAuth, validate(changePasswordSchema), async (req, res) => {
+  await changePassword(req.userId!, req.body)
+  // Toutes les sessions ont ete revoquees : on en ouvre une neuve pour cet appareil
+  await startSession(res, req.userId!)
   res.status(204).end()
 })
