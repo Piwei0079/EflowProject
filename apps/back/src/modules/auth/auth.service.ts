@@ -43,3 +43,14 @@ export async function loginUser({ email, password }: LoginInput) {
   const { passwordHash: _passwordHash, ...publicUser } = user
   return publicUser
 }
+
+export async function getMe(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: publicUserSelect,
+  })
+  if (!user) {
+    throw new AppError(401, 'UNAUTHENTICATED', 'Authentification requise')
+  }
+  return user
+}
