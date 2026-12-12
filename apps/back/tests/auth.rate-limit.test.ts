@@ -5,7 +5,12 @@ import { prisma } from '../src/lib/prisma'
 import { resetDb } from './helpers/db'
 
 const app = createApp()
-const account = { name: 'Kevin', email: 'kevin@example.com', password: 'Kwhbfc6%?dfY' }
+const account = {
+  name: 'Kevin',
+  username: 'kevin_m',
+  email: 'kevin@example.com',
+  password: 'Kwhbfc6%?dfY',
+}
 
 const login = (email: string, password: string) =>
   request(app).post('/api/auth/login').send({ email, password })
@@ -74,12 +79,12 @@ describe('Limitation des tentatives et en-tetes de securite', () => {
     for (let i = 1; i < 10; i++) {
       await request(app)
         .post('/api/auth/register')
-        .send({ ...account, email: `user${i}@example.com` })
+        .send({ ...account, username: `user${i}`, email: `user${i}@example.com` })
     }
 
     const res = await request(app)
       .post('/api/auth/register')
-      .send({ ...account, email: 'user11@example.com' })
+      .send({ ...account, username: 'user11', email: 'user11@example.com' })
 
     expect(res.status).toBe(429)
   })

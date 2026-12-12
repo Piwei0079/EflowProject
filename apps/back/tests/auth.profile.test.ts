@@ -7,7 +7,12 @@ import { prisma } from '../src/lib/prisma'
 import { resetDb } from './helpers/db'
 
 const app = createApp()
-const account = { name: 'Kevin', email: 'kevin@example.com', password: 'Kwhbfc6%?dfY' }
+const account = {
+  name: 'Kevin',
+  username: 'kevin_m',
+  email: 'kevin@example.com',
+  password: 'Kwhbfc6%?dfY',
+}
 const newPassword = 'N0uveau-mot-de-passe'
 
 const login = (email: string, password: string) =>
@@ -50,7 +55,7 @@ describe('PATCH /api/auth/me et /api/auth/me/password', () => {
   it('INT-AUTH-32 : email deja pris par un autre compte -> 409 EMAIL_TAKEN', async () => {
     await request(app)
       .post('/api/auth/register')
-      .send({ ...account, email: 'taken@example.com' })
+      .send({ ...account, username: 'taken_user', email: 'taken@example.com' })
 
     const res = await agent.patch('/api/auth/me').send({ email: 'taken@example.com' })
 
