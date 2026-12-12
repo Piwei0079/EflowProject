@@ -11,16 +11,17 @@ import { loginUser, registerUser, getMe, changePassword, updateMe } from './auth
 import { requireAuth } from '../../middlewares/requires-auth'
 import { clearAuthCookies, setAccessCookie, setRefreshCookie, startSession } from './auth.cookies'
 import { revokeRefreshToken, rotateRefreshToken } from './refresh-token.service'
+import { loginLimiter, registerLimiter } from '../../middlewares/rate-limit'
 
 export const authRouter = Router()
 
-authRouter.post('/register', validate(registerSchema), async (req, res) => {
+authRouter.post('/register', registerLimiter, validate(registerSchema), async (req, res) => {
   const user = await registerUser(req.body)
   await startSession(res, user.id)
   res.status(201).json({ user })
 })
 
-authRouter.post('/login', validate(loginSchema), async (req, res) => {
+authRouter.post('/login', validate(loginSchema), loginLimiter, async (req, res) => {
   const user = await loginUser(req.body)
   await startSession(res, user.id)
   res.status(200).json({ user })
