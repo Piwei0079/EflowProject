@@ -53,8 +53,18 @@ jobs:
       - name: Lint (front)
         run: npm run lint -w @eflowproject/front
 
-      - name: Tests
-        run: npm test
+      - name: Tests + couverture
+        run: npm run test:coverage
+
+      - name: Rapport de couverture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: |
+            apps/back/coverage
+            packages/shared/coverage
+          retention-days: 30
 
       - name: Build (front)
         run: npm run build -w @eflowproject/front
