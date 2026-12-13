@@ -9,7 +9,7 @@ export default function setup() {
     throw new Error(`Les Tests doivent utiliser une base *_test (recu : ${env.DATABASE_URL})`)
   }
 
-  execSync('npx prisma migrate deploy', {
+  execSync('npx prisma migrate reset --force', {
     env: { ...process.env, ...env },
     stdio: 'inherit',
   })
