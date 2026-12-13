@@ -11,7 +11,13 @@ import { prisma } from '../../lib/prisma'
 
 const BCRYPT_ROUNDS = 12
 
-export const publicUserSelect = { id: true, name: true, email: true, createdAt: true } as const
+export const publicUserSelect = {
+  id: true,
+  name: true,
+  username: true,
+  email: true,
+  createdAt: true,
+} as const
 
 const emailTaken = () =>
   new AppError(409, 'EMAIL_TAKEN', 'Un compte existe deja avec cette adresse e-mail')

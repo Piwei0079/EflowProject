@@ -102,10 +102,15 @@ describe('POST /api/auth/register', () => {
   })
 
   it('INT-AUTH-08 : renvoie 400 pour un corps vide, avec les 3 champs en erreur', async () => {
-    const res = await register(['email', 'name', 'password', 'username'])
+    const res = await register({})
 
     expect(res.status).toBe(400)
-    expect(Object.keys(res.body.error.fields).sort()).toEqual(['email', 'name', 'password'])
+    expect(Object.keys(res.body.error.fields).sort()).toEqual([
+      'email',
+      'name',
+      'password',
+      'username',
+    ])
   })
 
   it('INT-AUTH-09 : renvoie 400 pour un JSON mal forme', async () => {
