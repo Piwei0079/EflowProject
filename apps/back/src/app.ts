@@ -4,6 +4,7 @@ import { errorHandler, notFoundHandler } from './middlewares/error-handler'
 import { authRouter } from './modules/auth/auth.routes'
 import cookieParser from 'cookie-parser'
 import helmet from 'helmet'
+import { projectsRouter } from './modules/projects/project.routes'
 
 export function createApp() {
   const app = express()
@@ -22,6 +23,7 @@ export function createApp() {
   })
 
   app.use('/api/auth', authRouter)
+  app.use('/api/projects', projectsRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)
