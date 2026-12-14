@@ -12,6 +12,9 @@ const validProject = {
   endDate: '2027-03-31',
 }
 
+const addMember = (projectId: string, userId: string, role: 'ADMIN' | 'MEMBER' = 'MEMBER') =>
+  prisma.projectMember.create({ data: { projectId, userId, role } })
+
 describe('POST et GET /api/projects', () => {
   beforeEach(async () => {
     await resetDb()
@@ -167,5 +170,112 @@ describe('POST et GET /api/projects', () => {
     expect(res.body.project.id).not.toBe('00000000-0000-0000-0000-000000000000')
     expect(res.body.project.members).toHaveLength(1)
     expect(res.body.project.members[0].user.id).toBe(user.id)
+  })
+})
+
+describe('GET /api/projects/:projectId', () => {
+  beforeEach(async () => {
+    await resetDb()
+  })
+
+  it('INT-PROJ-09 : un ADMIN voit le detail du projet', async () => {
+    const { agent } = await createUserAgent(app)
+    const created = await agent.post('/api/projects').send(validProject)
+
+    const res = await agent.get(`/api/projects/${created.body.project.id}`)
+
+    expect(res.status).toBe(200)
+    expect(res.body.project).toMatchObject({
+      id: created.body.project.id,
+      name: validProject.name,
+      myRole: 'ADMIN',
+    })
+  })
+
+  it('INT-PROJ-10 : un MEMBER voit le detail avec myRole = MEMBER', async () => {
+    const admin = await createUserAgent(app)
+    const member = await createUserAgent(app)
+    const created = await admin.agent.post('/api/projects').send(validProject)
+    await addMember(created.body.project.id, member.user.id)
+
+    const res = await member.agent.get(`/api/projects/${created.body.project.id}`)
+
+    expect(res.status).toBe(200)
+    expect(res.body.project.myRole).toBe('MEMBER')
+  })
+
+  it('INT-PROJ-11 : les membres sont tries ADMIN d abord, puis par nom', async () => {
+    const admin = await createUserAgent(app, { name: 'Zoe' })
+    const anna = await createUserAgent(app, { name: 'Anna' })
+    const bob = await createUserAgent(app, { name: 'Bob' })
+    const created = await admin.agent.post('/api/projects').send(validProject)
+    await addMember(created.body.project.id, bob.user.id)
+    await addMember(created.body.project.id, anna.user.id)
+
+    const res = await admin.agent.get(`/api/projects/${created.body.project.id}`)
+
+    expect(res.body.project.members.map((m: { user: { name: string } }) => m.user.name)).toEqual([
+      'Zoe',
+      'Anna',
+      'Bob',
+    ])
+  })
+
+  it('INT-PROJ-12 : projet inexistant -> 404 PROJECT_NOT_FOUND', async () => {
+    const { agent } = await createUserAgent(app)
+
+    const res = await agent.get('/api/projects/7f3c2a9e-1b4d-4c8e-9f2a-3d5e6b7c8a90')
+
+    expect(res.status).toBe(404)
+    expect(res.body).toEqual({
+      error: { code: 'PROJECT_NOT_FOUND', message: 'Projet introuvable' },
+    })
+  })
+
+  it('INT-PROJ-13 : identifiant mal forme -> 404', async () => {
+    const { agent } = await createUserAgent(app)
+
+    const res = await agent.get('/api/projects/pas-un-uuid')
+
+    expect(res.status).toBe(404)
+    expect(res.body.error.code).toBe('PROJECT_NOT_FOUND')
+  })
+
+  // ---------- Securite ----------
+
+  it("SEC-PROJ-04 : un non-membre recoit la meme reponse qu'un projet inexistant (IDOR)", async () => {
+    const alice = await createUserAgent(app)
+    const bob = await createUserAgent(app)
+    const created = await alice.agent.post('/api/projects').send(validProject)
+
+    const existing = await bob.agent.get(`/api/projects/${created.body.project.id}`)
+    const missing = await bob.agent.get('/api/projects/7f3c2a9e-1b4d-4c8e-9f2a-3d5e6b7c8a90')
+
+    expect(existing.status).toBe(404)
+    expect(existing.body).toEqual(missing.body)
+  })
+
+  it('SEC-PROJ-05 : non connecte -> 401 et non 404', async () => {
+    const { agent } = await createUserAgent(app)
+    const created = await agent.post('/api/projects').send(validProject)
+
+    const res = await request(app).get(`/api/projects/${created.body.project.id}`)
+
+    expect(res.status).toBe(401)
+  })
+
+  it("SEC-PROJ-06 : un membre retire perd immediatement l'acces", async () => {
+    const admin = await createUserAgent(app)
+    const member = await createUserAgent(app)
+    const created = await admin.agent.post('/api/projects').send(validProject)
+    const projectId = created.body.project.id
+    await addMember(projectId, member.user.id)
+    expect((await member.agent.get(`/api/projects/${projectId}`)).status).toBe(200)
+
+    await prisma.projectMember.delete({
+      where: { userId_projectId: { userId: member.user.id, projectId } },
+    })
+
+    expect((await member.agent.get(`/api/projects/${projectId}`)).status).toBe(404)
   })
 })
