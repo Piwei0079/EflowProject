@@ -279,3 +279,122 @@ describe('GET /api/projects/:projectId', () => {
     expect((await member.agent.get(`/api/projects/${projectId}`)).status).toBe(404)
   })
 })
+
+describe('PATCH et DELETE /api/projects/:projectId', () => {
+  let admin: Awaited<ReturnType<typeof createUserAgent>>
+  let member: Awaited<ReturnType<typeof createUserAgent>>
+  let projectId: string
+
+  beforeEach(async () => {
+    await resetDb()
+    admin = await createUserAgent(app)
+    member = await createUserAgent(app)
+    const created = await admin.agent.post('/api/projects').send(validProject)
+    projectId = created.body.project.id
+    await addMember(projectId, member.user.id)
+  })
+
+  // ---------- PATCH ----------
+
+  it('INT-PROJ-14 : un ADMIN modifie le nom -> 200, le reste inchange', async () => {
+    const res = await admin.agent.patch(`/api/projects/${projectId}`).send({ name: 'Nouveau nom' })
+
+    expect(res.status).toBe(200)
+    expect(res.body.project).toMatchObject({
+      name: 'Nouveau nom',
+      description: validProject.description,
+      endDate: validProject.endDate,
+    })
+  })
+
+  it('INT-PROJ-15 : endDate et description a null les effacent', async () => {
+    const res = await admin.agent
+      .patch(`/api/projects/${projectId}`)
+      .send({ endDate: null, description: null })
+
+    expect(res.status).toBe(200)
+    expect(res.body.project.endDate).toBeNull()
+    expect(res.body.project.description).toBeNull()
+  })
+
+  it('INT-PROJ-16 : corps vide -> 400 VALIDATION_ERROR', async () => {
+    const res = await admin.agent.patch(`/api/projects/${projectId}`).send({})
+
+    expect(res.status).toBe(400)
+    expect(res.body.error.code).toBe('VALIDATION_ERROR')
+  })
+
+  it('INT-PROJ-17 : la modification met a jour updatedAt', async () => {
+    const before = await prisma.project.findUniqueOrThrow({ where: { id: projectId } })
+
+    await admin.agent.patch(`/api/projects/${projectId}`).send({ name: 'Nouveau nom' })
+
+    const after = await prisma.project.findUniqueOrThrow({ where: { id: projectId } })
+    expect(after.updatedAt.getTime()).toBeGreaterThan(before.updatedAt.getTime())
+  })
+
+  // ---------- DELETE ----------
+
+  it('INT-PROJ-18 : un ADMIN supprime le projet -> 204, puis 404', async () => {
+    const res = await admin.agent.delete(`/api/projects/${projectId}`)
+
+    expect(res.status).toBe(204)
+    expect((await admin.agent.get(`/api/projects/${projectId}`)).status).toBe(404)
+  })
+
+  it('INT-PROJ-19 : la suppression efface aussi les membres et les taches', async () => {
+    await prisma.task.create({ data: { title: 'T', projectId, creatorId: admin.user.id } })
+
+    await admin.agent.delete(`/api/projects/${projectId}`)
+
+    expect(await prisma.projectMember.count({ where: { projectId } })).toBe(0)
+    expect(await prisma.task.count({ where: { projectId } })).toBe(0)
+    expect(await prisma.user.count()).toBe(2)
+  })
+
+  it('INT-PROJ-20 : un ADMIN change la date de fin', async () => {
+    const res = await admin.agent
+      .patch(`/api/projects/${projectId}`)
+      .send({ endDate: '2027-06-30' })
+
+    expect(res.status).toBe(200)
+    expect(res.body.project.endDate).toBe('2027-06-30')
+  })
+
+  // ---------- Securite ----------
+
+  it('SEC-PROJ-07 : un MEMBER ne peut pas modifier le projet -> 403 FORBIDDEN', async () => {
+    const res = await member.agent.patch(`/api/projects/${projectId}`).send({ name: 'Pirate' })
+
+    expect(res.status).toBe(403)
+    expect(res.body).toEqual({
+      error: { code: 'FORBIDDEN', message: 'Action reservee aux administrateurs du projet' },
+    })
+    const project = await prisma.project.findUniqueOrThrow({ where: { id: projectId } })
+    expect(project.name).toBe(validProject.name)
+  })
+
+  it('SEC-PROJ-08 : un MEMBER ne peut pas supprimer le projet -> 403, projet intact', async () => {
+    const res = await member.agent.delete(`/api/projects/${projectId}`)
+
+    expect(res.status).toBe(403)
+    expect(await prisma.project.count({ where: { id: projectId } })).toBe(1)
+  })
+
+  it('SEC-PROJ-09 : un non-membre ne peut ni modifier ni supprimer -> 404', async () => {
+    const outsider = await createUserAgent(app)
+
+    const patch = await outsider.agent.patch(`/api/projects/${projectId}`).send({ name: 'Pirate' })
+    const del = await outsider.agent.delete(`/api/projects/${projectId}`)
+
+    expect(patch.status).toBe(404)
+    expect(del.status).toBe(404)
+    expect(await prisma.project.count({ where: { id: projectId } })).toBe(1)
+  })
+
+  it('SEC-PROJ-10 : un MEMBER recoit 403 avant toute validation du corps', async () => {
+    const res = await member.agent.patch(`/api/projects/${projectId}`).send({ name: '' })
+
+    expect(res.status).toBe(403)
+  })
+})

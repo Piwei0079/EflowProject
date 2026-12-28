@@ -1,4 +1,4 @@
-import type { CreateProjectInput, ProjectRole } from '@eflowproject/shared'
+import type { CreateProjectInput, ProjectRole, UpdateProjectInput } from '@eflowproject/shared'
 import { prisma } from '../../lib/prisma'
 
 type TaskCounts = { TODO: number; IN_PROGRESS: number; DONE: number }
@@ -86,4 +86,22 @@ export async function createProject(userId: string, input: CreateProjectInput) {
     select: { id: true },
   })
   return getProjectDetail(project.id, 'ADMIN')
+}
+
+export async function updateProject(projectId: string, input: UpdateProjectInput) {
+  await prisma.project.update({
+    where: { id: projectId },
+    data: {
+      name: input.name,
+      description: input.description,
+      // undefined = ne pas toucher, null = effacer, sinon nouvelle date
+      endDate: input.endDate === undefined ? undefined : input.endDate && new Date(input.endDate),
+    },
+  })
+  return getProjectDetail(projectId, 'ADMIN')
+}
+
+export async function deleteProject(projectId: string) {
+  // Les membres et les taches sont supprimes en cascade (onDelete: Cascade dans le schema)
+  await prisma.project.delete({ where: { id: projectId } })
 }
