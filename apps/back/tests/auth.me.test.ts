@@ -6,7 +6,12 @@ import { prisma } from '../src/lib/prisma'
 import { resetDb } from './helpers/db'
 
 const app = createApp()
-const account = { name: 'Kevin', email: 'kevin@example.com', password: 'Kwhbfc6%?dfY' }
+const account = {
+  name: 'Kevin',
+  username: 'kevin_m',
+  email: 'kevin@example.com',
+  password: 'Kwhbfc6%?dfY',
+}
 const SECRET = process.env.JWT_ACCESS_SECRET!
 const unauthenticated = {
   error: { code: 'UNAUTHENTICATED', message: 'Authentification requise' },
@@ -41,6 +46,7 @@ describe('GET /api/auth/me', () => {
     expect(res.body.user).toEqual({
       id: userId,
       name: 'Kevin',
+      username: 'kevin_m',
       email: 'kevin@example.com',
       createdAt: expect.any(String),
     })

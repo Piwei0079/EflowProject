@@ -7,7 +7,12 @@ import { prisma } from '../src/lib/prisma'
 import { resetDb } from './helpers/db'
 
 const app = createApp()
-const account = { name: 'Kevin', email: 'kevin@example.com', password: 'Kwhbfc6%?dfY' }
+const account = {
+  name: 'Kevin',
+  username: 'kevin_m',
+  email: 'kevin@example.com',
+  password: 'Kwhbfc6%?dfY',
+}
 
 const login = (body: unknown) =>
   request(app)
@@ -42,6 +47,7 @@ describe('POST /api/auth/login', () => {
     expect(res.body.user).toEqual({
       id: expect.any(String),
       name: 'Kevin',
+      username: 'kevin_m',
       email: 'kevin@example.com',
       createdAt: expect.any(String),
     })
@@ -75,7 +81,7 @@ describe('POST /api/auth/login', () => {
   it('INT-AUTH-15 : le register pose aussi le cookie access_token', async () => {
     const res = await request(app)
       .post('/api/auth/register')
-      .send({ ...account, email: 'other@example.com' })
+      .send({ ...account, username: 'other_user', email: 'other@example.com' })
 
     expect(res.status).toBe(201)
     expect(getAccessCookie(res)).toBeDefined()
@@ -128,7 +134,7 @@ describe('POST /api/auth/login', () => {
   it("SEC-AUTH-06 : le mot de passe d'un autre compte ne permet pas de se connecter", async () => {
     await request(app)
       .post('/api/auth/register')
-      .send({ name: 'Bob', email: 'bob@example.com', password: 'BobPassword99!' })
+      .send({ name: 'Bob', username: 'bob', email: 'bob@example.com', password: 'BobPassword99!' })
 
     const res = await login({ email: account.email, password: 'BobPassword99!' })
 

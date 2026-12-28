@@ -12,6 +12,10 @@ export const authMessages = {
   passwordNoSpecial: 'Le mot de passe doit contenir au moins un caractere special',
   updateEmpty: 'Au moins un champ doit etre modifie',
   passwordUnchanged: "Le nouveau mot de passe doit etre different de l'actuel",
+  usernameRequired: 'Le pseudo est obligatoire',
+  usernameTooShort: 'Le pseudo doit contenir au moins 3 caracteres',
+  usernameTooLong: 'Le pseudo ne doit pas depasser 30 caracteres',
+  usernameInvalid: 'Le pseudo ne peut contenir que des lettres, chiffres, _ et -',
 } as const
 
 export const emailSchema = z
@@ -34,8 +38,17 @@ export const nameSchema = z
   .min(1, authMessages.nameRequired)
   .max(100, authMessages.nameTooLong)
 
+export const usernameSchema = z
+  .string(authMessages.usernameRequired)
+  .trim()
+  .toLowerCase()
+  .min(3, authMessages.usernameTooShort)
+  .max(30, authMessages.usernameTooLong)
+  .regex(/^[a-z0-9_-]+$/, authMessages.usernameInvalid)
+
 export const registerSchema = z.object({
   name: nameSchema,
+  username: usernameSchema,
   email: emailSchema,
   password: passwordSchema,
 })
@@ -49,10 +62,14 @@ export const updateMeSchema = z
   .object({
     name: nameSchema.optional(),
     email: emailSchema.optional(),
+    username: usernameSchema.optional(),
   })
-  .refine((data) => data.name !== undefined || data.email !== undefined, {
-    message: authMessages.updateEmpty,
-  })
+  .refine(
+    (data) => data.name !== undefined || data.email !== undefined || data.username !== undefined,
+    {
+      message: authMessages.updateEmpty,
+    },
+  )
 
 export const changePasswordSchema = z
   .object({

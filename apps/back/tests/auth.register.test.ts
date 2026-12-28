@@ -6,7 +6,12 @@ import { prisma } from '../src/lib/prisma'
 import { resetDb } from './helpers/db'
 
 const app = createApp()
-const valid = { name: 'Kevin', email: 'kevin@example.com', password: 'Kwhbfc6%?dfY' }
+const valid = {
+  name: 'Kevin',
+  username: 'kevin_m',
+  email: 'kevin@example.com',
+  password: 'Kwhbfc6%?dfY',
+}
 
 const register = (body: unknown) =>
   request(app)
@@ -35,6 +40,7 @@ describe('POST /api/auth/register', () => {
     expect(res.body.user).toEqual({
       id: expect.any(String),
       name: 'Kevin',
+      username: 'kevin_m',
       email: 'kevin@example.com',
       createdAt: expect.any(String),
     })
@@ -99,7 +105,12 @@ describe('POST /api/auth/register', () => {
     const res = await register({})
 
     expect(res.status).toBe(400)
-    expect(Object.keys(res.body.error.fields).sort()).toEqual(['email', 'name', 'password'])
+    expect(Object.keys(res.body.error.fields).sort()).toEqual([
+      'email',
+      'name',
+      'password',
+      'username',
+    ])
   })
 
   it('INT-AUTH-09 : renvoie 400 pour un JSON mal forme', async () => {
