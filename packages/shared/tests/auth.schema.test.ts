@@ -5,10 +5,15 @@ import {
   registerSchema,
   changePasswordSchema,
   updateMeSchema,
+  usernameSchema,
 } from '../src'
 
-const valid = { name: 'kevin', email: 'kevin@example.com', password: 'Kwhbfc6%?dfY' }
-
+const valid = {
+  name: 'kevin',
+  username: 'kevin_m',
+  email: 'kevin@example.com',
+  password: 'Kwhbfc6%?dfY',
+}
 describe('registerSchema', () => {
   it('UNIT-AUTH-01 : accepte une inscription valide', () => {
     expect(registerSchema.safeParse(valid).success).toBe(true)
@@ -81,7 +86,7 @@ describe('registerSchema', () => {
   })
 
   it('UNIT-AUTH-13 : refuse si un champ est absent', () => {
-    const sansEmail = { name: valid.name, password: valid.password }
+    const { email: _email, ...sansEmail } = valid
     const result = registerSchema.safeParse(sansEmail)
     expect(result.success).toBe(false)
     expect(result.error?.issues[0].path).toEqual(['email'])
@@ -160,5 +165,51 @@ describe('changePasswordSchema', () => {
     expect(result.success).toBe(false)
     expect(result.error?.issues[0].path).toEqual(['currentPassword'])
     expect(result.error?.issues[0].message).toBe(authMessages.passwordRequired)
+  })
+})
+
+describe('usernameSchema', () => {
+  it('UNIT-AUTH-25 : normalise le pseudo (espaces et majuscules)', () => {
+    expect(usernameSchema.parse('  Kevin_M ')).toBe('kevin_m')
+  })
+
+  it('UNIT-AUTH-26 : accepte un pseudo de 3 caracteres (limite basse)', () => {
+    expect(usernameSchema.safeParse('abc').success).toBe(true)
+  })
+
+  it('UNIT-AUTH-27 : refuse un pseudo de 2 caracteres', () => {
+    const result = usernameSchema.safeParse('ab')
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0].message).toBe(authMessages.usernameTooShort)
+  })
+
+  it('UNIT-AUTH-28 : accepte un pseudo de 30 caracteres (limite haute)', () => {
+    expect(usernameSchema.safeParse('a'.repeat(30)).success).toBe(true)
+  })
+
+  it('UNIT-AUTH-29 : refuse un pseudo de 31 caracteres', () => {
+    const result = usernameSchema.safeParse('a'.repeat(31))
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0].message).toBe(authMessages.usernameTooLong)
+  })
+
+  it.each(['kevin martin', 'kevin@m', 'kevin.m', 'kevin_m!', 'k\u00e9vin'])(
+    'UNIT-AUTH-30 : refuse les caracteres interdits (%s)',
+    (username) => {
+      const result = usernameSchema.safeParse(username)
+      expect(result.success).toBe(false)
+      expect(result.error?.issues[0].message).toBe(authMessages.usernameInvalid)
+    },
+  )
+
+  it('UNIT-AUTH-31 : registerSchema refuse une inscription sans pseudo', () => {
+    const { username: _username, ...withoutUsername } = valid
+    const result = registerSchema.safeParse(withoutUsername)
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0].path).toEqual(['username'])
+  })
+
+  it('UNIT-AUTH-32 : updateMeSchema accepte uniquement le pseudo', () => {
+    expect(updateMeSchema.safeParse({ username: 'new_pseudo' }).success).toBe(true)
   })
 })

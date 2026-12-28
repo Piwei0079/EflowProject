@@ -27,6 +27,7 @@ enum Priority {
 model User {
   id           String   @id @default(uuid())
   name         String   @db.VarChar(100)
+  username     String   @unique @db.VarChar(30)
   email        String   @unique @db.VarChar(254)
   passwordHash String
   createdAt    DateTime @default(now())

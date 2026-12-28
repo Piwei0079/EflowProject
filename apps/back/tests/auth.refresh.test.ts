@@ -6,7 +6,12 @@ import { prisma } from '../src/lib/prisma'
 import { resetDb } from './helpers/db'
 
 const app = createApp()
-const account = { name: 'Kevin', email: 'kevin@example.com', password: 'Kwhbfc6%?dfY' }
+const account = {
+  name: 'Kevin',
+  username: 'kevin_m',
+  email: 'kevin@example.com',
+  password: 'Kwhbfc6%?dfY',
+}
 const invalidRefresh = {
   error: { code: 'INVALID_REFRESH_TOKEN', message: 'Session expiree, veuillez vous reconnecter' },
 }
@@ -43,7 +48,7 @@ describe('POST /api/auth/refresh et /api/auth/logout', () => {
   it('INT-AUTH-22 : register pose un refresh_token HttpOnly, Path=/api/auth, 7 jours', async () => {
     const res = await request(app)
       .post('/api/auth/register')
-      .send({ ...account, email: 'other@example.com' })
+      .send({ ...account, username: 'other_user', email: 'other@example.com' })
     const cookie = getCookie(res, 'refresh_token')
 
     expect(cookie).toBeDefined()

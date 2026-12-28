@@ -11,22 +11,39 @@ import { prisma } from '../../lib/prisma'
 
 const BCRYPT_ROUNDS = 12
 
-export const publicUserSelect = { id: true, name: true, email: true, createdAt: true } as const
+export const publicUserSelect = {
+  id: true,
+  name: true,
+  username: true,
+  email: true,
+  createdAt: true,
+} as const
 
 const emailTaken = () =>
   new AppError(409, 'EMAIL_TAKEN', 'Un compte existe deja avec cette adresse e-mail')
+
+const usernameTaken = () => new AppError(409, 'USERNAME_TAKEN', 'Ce pseudo est deja utilise')
+
+// P2002 = une contrainte unique a saute, mais laquelle ? On regarde si c'est l'email.
+async function uniqueConflict(email: string | undefined, userId?: string) {
+  if (email) {
+    const owner = await prisma.user.findUnique({ where: { email }, select: { id: true } })
+    if (owner && owner.id !== userId) return emailTaken()
+  }
+  return usernameTaken()
+}
 
 export async function registerUser(input: RegisterInput) {
   const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS)
 
   try {
     return await prisma.user.create({
-      data: { name: input.name, email: input.email, passwordHash },
+      data: { name: input.name, username: input.username, email: input.email, passwordHash },
       select: publicUserSelect,
     })
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-      throw emailTaken()
+      throw await uniqueConflict(input.email)
     }
     throw err
   }
@@ -67,12 +84,12 @@ export async function updateMe(userId: string, input: UpdateMeInput) {
   try {
     return await prisma.user.update({
       where: { id: userId },
-      data: { name: input.name, email: input.email },
+      data: { name: input.name, username: input.username, email: input.email },
       select: publicUserSelect,
     })
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError) {
-      if (err.code === 'P2002') throw emailTaken()
+      if (err.code === 'P2002') throw await uniqueConflict(input.email, userId)
       if (err.code === 'P2025') {
         throw new AppError(401, 'UNAUTHENTICATED', 'Authentification requise')
       }

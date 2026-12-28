@@ -22,7 +22,8 @@ Contrat entre le front (`apps/front`) et le back (`apps/back`) pour l'inscriptio
 ```json
 {
   "id": "7f3c2a9e-1b4d-4c8e-9f2a-3d5e6b7c8a90",
-  "name": "Kevin",
+  "name": "Kevin Martin",
+  "username": "kevin_m",
   "email": "kevin@example.com",
   "createdAt": "2026-12-10T14:30:00.000Z"
 }
@@ -59,6 +60,7 @@ Le hash du mot de passe n'est **jamais** renvoyé, dans aucune réponse.
 | 400  | `INVALID_CURRENT_PASSWORD` | Mot de passe actuel incorrect lors d'un changement de mot de passe |
 | 404  | `NOT_FOUND`                | Route inexistante                                                  |
 | 409  | `EMAIL_TAKEN`              | Email déjà utilisé par un autre compte                             |
+| 409  | `USERNAME_TAKEN`           | Pseudo déjà utilisé par un autre compte                            |
 | 429  | `TOO_MANY_REQUESTS`        | Trop de tentatives (voir [Limitation](#limitation-des-tentatives)) |
 | 500  | `INTERNAL_ERROR`           | Erreur inattendue côté serveur (aucun détail technique renvoyé)    |
 
@@ -95,14 +97,20 @@ Crée le compte **et connecte** l'utilisateur (cookies posés).
 **Corps**
 
 ```json
-{ "name": "Kevin", "email": "kevin@example.com", "password": "Kwhbfc6%?dfY" }
+{
+  "name": "Kevin Martin",
+  "username": "kevin_m",
+  "email": "kevin@example.com",
+  "password": "Kwhbfc6%?dfY"
+}
 ```
 
-| Champ      | Règles (`registerSchema`)                                                   |
-| ---------- | --------------------------------------------------------------------------- |
-| `name`     | Obligatoire, 1 à 100 caractères (espaces de début/fin ignorés)              |
-| `email`    | Obligatoire, format email valide, max 254 caractères                        |
-| `password` | 12 à 72 caractères, au moins une lettre, un chiffre et un caractère spécial |
+| Champ      | Règles (`registerSchema`)                                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `name`     | Obligatoire, 1 à 100 caractères (espaces de début/fin ignorés)                                                                     |
+| `username` | Obligatoire, 3 à 30 caractères, `a-z`, `0-9`, `_` et `-` uniquement, normalisé en minuscules (`" Kevin_M "` → `"kevin_m"`), unique |
+| `email`    | Obligatoire, format email valide, max 254 caractères                                                                               |
+| `password` | 12 à 72 caractères, au moins une lettre, un chiffre et un caractère spécial                                                        |
 
 **Réponses**
 
@@ -110,7 +118,10 @@ Crée le compte **et connecte** l'utilisateur (cookies posés).
 | ------- | ------------------------------------------------------------------- |
 | **201** | `{ "user": User }` + cookies `access_token` et `refresh_token`      |
 | 400     | `VALIDATION_ERROR` avec `fields`                                    |
-| 409     | `EMAIL_TAKEN` — « Un compte existe déjà avec cette adresse e-mail » |
+| 409     | `EMAIL_TAKEN` — « Un compte existe deja avec cette adresse e-mail » |
+| 409     | `USERNAME_TAKEN` — « Ce pseudo est deja utilise »                   |
+
+Si l'email **et** le pseudo sont déjà pris, la réponse est `EMAIL_TAKEN`.
 
 ---
 
@@ -181,10 +192,10 @@ Aucun corps. Révoque le refresh token en base et supprime les deux cookies.
 **Corps** (au moins un champ)
 
 ```json
-{ "name": "Kevin Martin", "email": "kevin.martin@example.com" }
+{ "name": "Kevin Martin", "username": "kevin_new" }
 ```
 
-Mêmes règles que pour l'inscription sur `name` et `email`.
+Mêmes règles que pour l'inscription sur `name`, `username` et `email`.
 
 | HTTP    | Corps                                     |
 | ------- | ----------------------------------------- |
@@ -192,6 +203,7 @@ Mêmes règles que pour l'inscription sur `name` et `email`.
 | 400     | `VALIDATION_ERROR` avec `fields`          |
 | 401     | `UNAUTHENTICATED`                         |
 | 409     | `EMAIL_TAKEN`                             |
+| 409     | `USERNAME_TAKEN`                          |
 
 ---
 
