@@ -25,7 +25,7 @@ async function countTasksByProject(projectIds: string[]) {
 }
 
 // Jamais l'email des membres (voir le contrat)
-const memberSelect = {
+export const memberSelect = {
   role: true,
   joinedAt: true,
   user: { select: { id: true, name: true, username: true } },
