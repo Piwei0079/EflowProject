@@ -1,13 +1,18 @@
-import type { CreateTaskInput, TaskStatus } from '@eflowproject/shared'
-import type { Prisma } from '../../generated/prisma/client'
 import { AppError } from '../../lib/errors'
 import { prisma } from '../../lib/prisma'
 import { toDateOnly, todayUtc } from '../../lib/dates'
-
+import type {
+  CreateTaskInput,
+  ProjectRole,
+  TaskStatus,
+  UpdateTaskInput,
+} from '@eflowproject/shared'
+import { Prisma } from '../../generated/prisma/client'
 export const taskNotFound = () => new AppError(404, 'TASK_NOT_FOUND', 'Tache introuvable')
 const assigneeNotMember = () =>
   new AppError(400, 'ASSIGNEE_NOT_MEMBER', 'Le responsable doit etre membre du projet')
-
+const cannotDeleteTask = () =>
+  new AppError(403, 'FORBIDDEN', 'Seul un administrateur ou le createur peut supprimer cette tache')
 // Jamais l'email (meme regle que les membres)
 const userSelect = { select: { id: true, name: true, username: true } } as const
 
@@ -94,4 +99,50 @@ export async function getTask(projectId: string, taskId: string) {
   })
   if (!row) throw taskNotFound()
   return toTask(row)
+}
+
+export async function updateTask(projectId: string, taskId: string, input: UpdateTaskInput) {
+  // undefined = ne pas toucher au responsable, null = le retirer (pas de verification)
+  if (input.assigneeId !== undefined) await ensureAssigneeIsMember(projectId, input.assigneeId)
+
+  try {
+    const row = await prisma.task.update({
+      // id ET projectId : on ne modifie pas une tache d'un autre projet (anti-IDOR)
+      where: { id: taskId, projectId },
+      data: {
+        title: input.title,
+        description: input.description,
+        priority: input.priority,
+        status: input.status,
+        // undefined = ne pas toucher, null = effacer, sinon nouvelle date
+        dueDate: input.dueDate === undefined ? undefined : input.dueDate && new Date(input.dueDate),
+        assigneeId: input.assigneeId,
+      },
+      include: taskInclude,
+    })
+    return toTask(row)
+  } catch (err) {
+    // P2025 : aucune ligne ne correspond (tache inexistante ou d'un autre projet)
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
+      throw taskNotFound()
+    }
+    throw err
+  }
+}
+
+export async function deleteTask(
+  projectId: string,
+  taskId: string,
+  userId: string,
+  role: ProjectRole,
+) {
+  const task = await prisma.task.findFirst({
+    where: { id: taskId, projectId },
+    select: { creatorId: true },
+  })
+  if (!task) throw taskNotFound()
+  if (role !== 'ADMIN' && task.creatorId !== userId) throw cannotDeleteTask()
+
+  // deleteMany : pas d'erreur si la tache a ete supprimee entre-temps par quelqu'un d'autre
+  await prisma.task.deleteMany({ where: { id: taskId, projectId } })
 }
