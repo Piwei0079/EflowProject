@@ -1,10 +1,23 @@
 import { Router } from 'express'
-import { createProjectSchema, updateProjectSchema } from '@eflowproject/shared'
+import type { Request } from 'express'
+import {
+  createProjectSchema,
+  updateProjectSchema,
+  addMemberSchema,
+  updateMemberRoleSchema,
+} from '@eflowproject/shared'
 import { requireAuth } from '../../middlewares/requires-auth'
 import { validate } from '../../middlewares/validate'
 import { createProject, listMyProjects } from './project.service'
-import { requireProjectRole } from '../../middlewares/require-project-role'
+import { requireProjectRole, forbidden } from '../../middlewares/require-project-role'
 import { getProjectDetail, updateProject, deleteProject } from './project.service'
+import {
+  addMember,
+  listMembers,
+  memberNotFound,
+  removeMember,
+  updateMemberRole,
+} from './project-member.service'
 
 export const projectsRouter = Router()
 
@@ -39,3 +52,52 @@ projectsRouter.delete('/:projectId', requireProjectRole('ADMIN'), async (req, re
   await deleteProject(req.projectId!)
   res.status(204).end()
 })
+
+// Meme probleme de typage que pour projectId : on verifie que :userId est une chaine
+function targetUserId(req: Request) {
+  const { userId } = req.params
+  if (typeof userId !== 'string') throw memberNotFound()
+  return userId
+}
+
+projectsRouter.get(
+  '/:projectId/members',
+  requireProjectRole('ADMIN', 'MEMBER'),
+  async (req, res) => {
+    const members = await listMembers(req.projectId!)
+    res.json({ members })
+  },
+)
+
+projectsRouter.post(
+  '/:projectId/members',
+  requireProjectRole('ADMIN'),
+  validate(addMemberSchema),
+  async (req, res) => {
+    const member = await addMember(req.projectId!, req.body)
+    res.status(201).json({ member })
+  },
+)
+
+projectsRouter.patch(
+  '/:projectId/members/:userId',
+  requireProjectRole('ADMIN'),
+  validate(updateMemberRoleSchema),
+  async (req, res) => {
+    const member = await updateMemberRole(req.projectId!, targetUserId(req), req.body.role)
+    res.json({ member })
+  },
+)
+
+projectsRouter.delete(
+  '/:projectId/members/:userId',
+  requireProjectRole('ADMIN', 'MEMBER'),
+  async (req, res) => {
+    const userId = targetUserId(req)
+    // Un MEMBER peut seulement se retirer lui-meme (quitter le projet)
+    if (req.projectRole !== 'ADMIN' && userId !== req.userId) throw forbidden()
+
+    await removeMember(req.projectId!, userId)
+    res.status(204).end()
+  },
+)

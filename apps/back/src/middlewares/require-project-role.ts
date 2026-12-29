@@ -4,6 +4,8 @@ import { AppError } from '../lib/errors'
 import { prisma } from '../lib/prisma'
 
 export const projectNotFound = () => new AppError(404, 'PROJECT_NOT_FOUND', 'Projet introuvable')
+export const forbidden = () =>
+  new AppError(403, 'FORBIDDEN', 'Action reservee aux administrateurs du projet')
 
 // A placer APRES requireAuth. Verifie que l'utilisateur est membre du projet
 // :projectId avec l'un des roles autorises, et expose son role dans req.projectRole.
@@ -20,7 +22,7 @@ export function requireProjectRole(...allowed: ProjectRole[]): RequestHandler {
     if (!membership) throw projectNotFound()
 
     if (!allowed.includes(membership.role)) {
-      throw new AppError(403, 'FORBIDDEN', 'Action reservee aux administrateurs du projet')
+      throw forbidden()
     }
 
     req.projectId = projectId
