@@ -14,12 +14,12 @@ Les conventions générales (préfixe `/api`, JSON, dates ISO 8601, format des e
 
 Une tâche appartient toujours à **un seul projet**. Les droits dépendent du rôle dans ce projet.
 
-| Action                                       | Non-membre | `MEMBER`                        | `ADMIN` |
-| -------------------------------------------- | ---------- | ------------------------------- | ------- |
-| Voir les tâches du projet                    | ❌ 404     | ✅                              | ✅      |
-| Créer une tâche                              | ❌ 404     | ✅                              | ✅      |
-| Modifier une tâche (dont statut, assignation) | ❌ 404     | ✅                              | ✅      |
-| Supprimer une tâche                          | ❌ 404     | ✅ seulement s'il l'a créée     | ✅      |
+| Action                                        | Non-membre | `MEMBER`                    | `ADMIN` |
+| --------------------------------------------- | ---------- | --------------------------- | ------- |
+| Voir les tâches du projet                     | ❌ 404     | ✅                          | ✅      |
+| Créer une tâche                               | ❌ 404     | ✅                          | ✅      |
+| Modifier une tâche (dont statut, assignation) | ❌ 404     | ✅                          | ✅      |
+| Supprimer une tâche                           | ❌ 404     | ✅ seulement s'il l'a créée | ✅      |
 
 Règles importantes :
 
@@ -32,11 +32,11 @@ Règles importantes :
 
 ## Nouveaux codes d'erreur
 
-| HTTP | `code`                | Message                                                    | Quand                                                         |
-| ---- | --------------------- | ---------------------------------------------------------- | ------------------------------------------------------------- |
-| 400  | `ASSIGNEE_NOT_MEMBER` | « Le responsable doit etre membre du projet »              | `assigneeId` désigne un utilisateur qui n'est pas membre      |
-| 403  | `FORBIDDEN`           | « Seul un administrateur ou le createur peut supprimer cette tache » | Un `MEMBER` supprime une tâche qu'il n'a pas créée |
-| 404  | `TASK_NOT_FOUND`      | « Tache introuvable »                                      | Tâche inexistante **ou** appartenant à un autre projet        |
+| HTTP | `code`                | Message                                                              | Quand                                                    |
+| ---- | --------------------- | -------------------------------------------------------------------- | -------------------------------------------------------- |
+| 400  | `ASSIGNEE_NOT_MEMBER` | « Le responsable doit etre membre du projet »                        | `assigneeId` désigne un utilisateur qui n'est pas membre |
+| 403  | `FORBIDDEN`           | « Seul un administrateur ou le createur peut supprimer cette tache » | Un `MEMBER` supprime une tâche qu'il n'a pas créée       |
+| 404  | `TASK_NOT_FOUND`      | « Tache introuvable »                                                | Tâche inexistante **ou** appartenant à un autre projet   |
 
 ---
 
@@ -68,21 +68,29 @@ Le champ `overdue` est **calculé par le back** à chaque réponse. Le front l'a
   "dueDate": "2027-01-10",
   "overdue": false,
   "project": { "id": "0b8e6f2c-4a1d-4f3e-9c7b-2d5a8e1f3c64", "name": "Refonte du site" },
-  "creator": { "id": "7f3c2a9e-1b4d-4c8e-9f2a-3d5e6b7c8a90", "name": "Kevin Martin", "username": "kevin_m" },
-  "assignee": { "id": "a1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d", "name": "Lea Dupont", "username": "lea_d" },
+  "creator": {
+    "id": "7f3c2a9e-1b4d-4c8e-9f2a-3d5e6b7c8a90",
+    "name": "Kevin Martin",
+    "username": "kevin_m"
+  },
+  "assignee": {
+    "id": "a1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+    "name": "Lea Dupont",
+    "username": "lea_d"
+  },
   "createdAt": "2026-12-29T09:00:00.000Z",
   "updatedAt": "2026-12-29T14:30:00.000Z"
 }
 ```
 
-| Champ         | Valeurs                                                        |
-| ------------- | -------------------------------------------------------------- |
-| `status`      | `TODO` (À faire), `IN_PROGRESS` (En cours), `DONE` (Terminée)  |
-| `priority`    | `LOW` (Basse), `NORMAL` (Normale), `HIGH` (Élevée)             |
-| `description` | Texte ou `null`                                                |
-| `dueDate`     | Date sans heure `YYYY-MM-DD`, ou `null`                        |
+| Champ         | Valeurs                                                           |
+| ------------- | ----------------------------------------------------------------- |
+| `status`      | `TODO` (À faire), `IN_PROGRESS` (En cours), `DONE` (Terminée)     |
+| `priority`    | `LOW` (Basse), `NORMAL` (Normale), `HIGH` (Élevée)                |
+| `description` | Texte ou `null`                                                   |
+| `dueDate`     | Date sans heure `YYYY-MM-DD`, ou `null`                           |
 | `assignee`    | Utilisateur (sans email) ou `null` si la tâche n'est pas assignée |
-| `updatedAt`   | Date de dernière modification, mise à jour à chaque `PATCH`    |
+| `updatedAt`   | Date de dernière modification, mise à jour à chaque `PATCH`       |
 
 Les traductions françaises des statuts et priorités sont faites par le front.
 
@@ -96,12 +104,12 @@ Les traductions françaises des statuts et priorités sont faites par le front.
 
 Accepte **les mêmes filtres** que [`GET /api/tasks`](#filtres-combinables), sauf `projectId` (déjà dans l'URL). C'est la route utilisée par le kanban.
 
-| HTTP    | Corps                            |
-| ------- | -------------------------------- |
-| **200** | `{ "tasks": Task[] }`            |
+| HTTP    | Corps                                |
+| ------- | ------------------------------------ |
+| **200** | `{ "tasks": Task[] }`                |
 | 400     | `VALIDATION_ERROR` (filtre invalide) |
-| 401     | `UNAUTHENTICATED`                |
-| 404     | `PROJECT_NOT_FOUND`              |
+| 401     | `UNAUTHENTICATED`                    |
+| 404     | `PROJECT_NOT_FOUND`                  |
 
 ---
 
@@ -122,14 +130,14 @@ Accepte **les mêmes filtres** que [`GET /api/tasks`](#filtres-combinables), sau
 }
 ```
 
-| Champ         | Règle                                                                     |
-| ------------- | ------------------------------------------------------------------------- |
-| `title`       | **Obligatoire**, espaces retirés aux extrémités, 1 à 200 caractères       |
-| `description` | Optionnel, 5000 caractères max, vide / `null` / absent = pas de description |
-| `priority`    | Optionnel, `LOW` / `NORMAL` / `HIGH`, `NORMAL` par défaut                 |
-| `status`      | Optionnel, `TODO` / `IN_PROGRESS` / `DONE`, `TODO` par défaut             |
+| Champ         | Règle                                                                                                                          |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `title`       | **Obligatoire**, espaces retirés aux extrémités, 1 à 200 caractères                                                            |
+| `description` | Optionnel, 5000 caractères max, vide / `null` / absent = pas de description                                                    |
+| `priority`    | Optionnel, `LOW` / `NORMAL` / `HIGH`, `NORMAL` par défaut                                                                      |
+| `status`      | Optionnel, `TODO` / `IN_PROGRESS` / `DONE`, `TODO` par défaut                                                                  |
 | `dueDate`     | Optionnel, date `YYYY-MM-DD` valide, `null` ou absent = pas d'échéance. Une date passée est acceptée (la tâche sera en retard) |
-| `assigneeId`  | Optionnel, UUID d'un **membre du projet**, `null` ou absent = non assignée |
+| `assigneeId`  | Optionnel, UUID d'un **membre du projet**, `null` ou absent = non assignée                                                     |
 
 | HTTP    | Corps                            |
 | ------- | -------------------------------- |
@@ -206,15 +214,15 @@ Tous les filtres sont **optionnels** et passés dans l'URL. Ils se combinent ave
 GET /api/tasks?status=TODO&priority=HIGH&assigneeId=me&dueBefore=2027-01-31&q=maquette
 ```
 
-| Paramètre    | Valeurs                                              | Effet                                                 |
-| ------------ | ---------------------------------------------------- | ----------------------------------------------------- |
-| `projectId`  | UUID                                                 | Tâches de ce projet seulement                         |
-| `status`     | `TODO` / `IN_PROGRESS` / `DONE`                      | Tâches de ce statut                                   |
-| `priority`   | `LOW` / `NORMAL` / `HIGH`                            | Tâches de cette priorité                              |
-| `assigneeId` | UUID, `me` ou `none`                                 | Assignées à cet utilisateur / à moi / non assignées   |
-| `dueAfter`   | `YYYY-MM-DD`                                         | Échéance **le** ou **après** cette date               |
-| `dueBefore`  | `YYYY-MM-DD`                                         | Échéance **le** ou **avant** cette date               |
-| `overdue`    | `true` / `false`                                     | Seulement les tâches en retard / pas en retard        |
+| Paramètre    | Valeurs                                                    | Effet                                                            |
+| ------------ | ---------------------------------------------------------- | ---------------------------------------------------------------- |
+| `projectId`  | UUID                                                       | Tâches de ce projet seulement                                    |
+| `status`     | `TODO` / `IN_PROGRESS` / `DONE`                            | Tâches de ce statut                                              |
+| `priority`   | `LOW` / `NORMAL` / `HIGH`                                  | Tâches de cette priorité                                         |
+| `assigneeId` | UUID, `me` ou `none`                                       | Assignées à cet utilisateur / à moi / non assignées              |
+| `dueAfter`   | `YYYY-MM-DD`                                               | Échéance **le** ou **après** cette date                          |
+| `dueBefore`  | `YYYY-MM-DD`                                               | Échéance **le** ou **avant** cette date                          |
+| `overdue`    | `true` / `false`                                           | Seulement les tâches en retard / pas en retard                   |
 | `q`          | Texte, 1 à 100 caractères (espaces retirés aux extrémités) | Le **titre** contient ce texte, sans tenir compte des majuscules |
 
 Règles :
@@ -251,11 +259,11 @@ Calculé sur les tâches de **tous les projets dont l'utilisateur est membre**.
 }
 ```
 
-| Champ          | Contenu                                                                                          |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| `counts`       | Nombre de tâches par statut, et total                                                            |
-| `assignedToMe` | Nombre de tâches **non terminées** assignées à l'utilisateur                                     |
-| `overdue`      | Tâches en retard : nombre total, et les **5** plus anciennes échéances                           |
+| Champ          | Contenu                                                                                                                           |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `counts`       | Nombre de tâches par statut, et total                                                                                             |
+| `assignedToMe` | Nombre de tâches **non terminées** assignées à l'utilisateur                                                                      |
+| `overdue`      | Tâches en retard : nombre total, et les **5** plus anciennes échéances                                                            |
 | `dueSoon`      | Tâches non terminées dont l'échéance est **entre aujourd'hui et dans 7 jours** (inclus) : nombre total, et les **5** plus proches |
 
 Pour afficher la liste complète, le front appelle `GET /api/tasks?overdue=true`, ou `GET /api/tasks?dueAfter=<aujourd'hui>&dueBefore=<dans 7 jours>&status=…`.
@@ -271,13 +279,13 @@ Un utilisateur sans projet reçoit des compteurs à `0` et des listes vides.
 
 ## Schémas Zod partagés (`@eflowproject/shared`)
 
-| Schéma              | Utilisé par                                                  |
-| ------------------- | ------------------------------------------------------------ |
-| `taskStatusSchema`  | Statut (`TODO` / `IN_PROGRESS` / `DONE`)                     |
-| `taskPrioritySchema`| Priorité (`LOW` / `NORMAL` / `HIGH`)                         |
-| `createTaskSchema`  | `POST /api/projects/:projectId/tasks`                        |
-| `updateTaskSchema`  | `PATCH /api/projects/:projectId/tasks/:taskId`               |
-| `taskQuerySchema`   | Filtres de `GET /api/tasks` et `GET /api/projects/:projectId/tasks` |
+| Schéma               | Utilisé par                                                         |
+| -------------------- | ------------------------------------------------------------------- |
+| `taskStatusSchema`   | Statut (`TODO` / `IN_PROGRESS` / `DONE`)                            |
+| `taskPrioritySchema` | Priorité (`LOW` / `NORMAL` / `HIGH`)                                |
+| `createTaskSchema`   | `POST /api/projects/:projectId/tasks`                               |
+| `updateTaskSchema`   | `PATCH /api/projects/:projectId/tasks/:taskId`                      |
+| `taskQuerySchema`    | Filtres de `GET /api/tasks` et `GET /api/projects/:projectId/tasks` |
 
 ---
 
