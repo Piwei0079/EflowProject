@@ -18,6 +18,7 @@ import {
   removeMember,
   updateMemberRole,
 } from './project-member.service'
+import { projectTasksRouter } from '../tasks/task.routes'
 
 export const projectsRouter = Router()
 
@@ -101,3 +102,6 @@ projectsRouter.delete(
     res.status(204).end()
   },
 )
+
+// Taches d'un projet : /api/projects/:projectId/tasks (requireAuth deja applique plus haut)
+projectsRouter.use('/:projectId/tasks', projectTasksRouter)

@@ -1,12 +1,10 @@
 import type { CreateProjectInput, ProjectRole, UpdateProjectInput } from '@eflowproject/shared'
 import { prisma } from '../../lib/prisma'
+import { toDateOnly } from '../../lib/dates'
 
 type TaskCounts = { TODO: number; IN_PROGRESS: number; DONE: number }
 
 const emptyCounts = (): TaskCounts => ({ TODO: 0, IN_PROGRESS: 0, DONE: 0 })
-
-// Prisma renvoie un Date pour une colonne @db.Date : le contrat veut "AAAA-MM-JJ"
-const toDateOnly = (date: Date | null) => (date ? date.toISOString().slice(0, 10) : null)
 
 // Une seule requete pour compter les taches de plusieurs projets, par statut
 async function countTasksByProject(projectIds: string[]) {
