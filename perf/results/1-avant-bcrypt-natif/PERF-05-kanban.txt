@@ -1,0 +1,43 @@
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{name:kanban}
+    ✓ 'p(95)<500' p(95)=338.26ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 2279    74.215913/s
+    checks_succeeded...: 100.00% 2279 out of 2279
+    checks_failed......: 0.00%   0 out of 2279
+
+    ✓ projects : statut 200
+    ✓ kanban : statut 200
+    ✓ kanban : 500 taches
+
+    HTTP
+    http_req_duration..............: avg=257.38ms min=15.88ms  med=251.97ms max=615.94ms p(90)=307.67ms p(95)=338.33ms
+      { expected_response:true }...: avg=257.38ms min=15.88ms  med=251.97ms max=615.94ms p(90)=307.67ms p(95)=338.33ms
+      { name:kanban }..............: avg=257.39ms min=97.07ms  med=251.97ms max=615.94ms p(90)=307.58ms p(95)=338.26ms
+    http_req_failed................: 0.00%  0 out of 1141
+    http_reqs......................: 1141   37.156804/s
+
+    EXECUTION
+    iteration_duration.............: avg=264.39ms min=104.44ms med=258.88ms max=626.52ms p(90)=315.81ms p(95)=344.17ms
+    iterations.....................: 1139   37.091674/s
+    vus............................: 10     min=10        max=10
+    vus_max........................: 10     min=10        max=10
+
+    NETWORK
+    data_received..................: 269 MB 8.7 MB/s
+    data_sent......................: 383 kB 13 kB/s
+
+
+

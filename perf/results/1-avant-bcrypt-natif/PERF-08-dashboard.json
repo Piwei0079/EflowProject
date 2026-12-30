@@ -1,0 +1,147 @@
+{
+    "metrics": {
+        "http_req_waiting": {
+            "med": 152.0385215,
+            "max": 602.033576,
+            "p(90)": 219.97410799999997,
+            "p(95)": 271.8182623499996,
+            "avg": 166.80391474722177,
+            "min": 25.800603
+        },
+        "data_sent": {
+            "count": 1058304,
+            "rate": 34496.78840848415
+        },
+        "http_req_duration": {
+            "avg": 167.08030453222213,
+            "min": 26.188703,
+            "med": 152.2623715,
+            "max": 602.285376,
+            "p(90)": 220.5155689,
+            "p(95)": 272.05426229999955
+        },
+        "checks": {
+            "passes": 3599,
+            "fails": 0,
+            "thresholds": {
+                "rate>0.99": false
+            },
+            "value": 1
+        },
+        "http_req_duration{name:dashboard}": {
+            "avg": 166.994025442345,
+            "min": 26.188703,
+            "med": 152.231716,
+            "max": 602.285376,
+            "p(90)": 220.30270420000008,
+            "p(95)": 270.9025679999999,
+            "thresholds": {
+                "p(95)<300": false
+            }
+        },
+        "http_req_blocked": {
+            "max": 4.077601,
+            "p(90)": 0.0111,
+            "p(95)": 0.0148,
+            "avg": 0.012681890277777799,
+            "min": 0.0036,
+            "med": 0.0071
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 3600,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "iterations": {
+            "count": 3599,
+            "rate": 117.31406238862789
+        },
+        "http_req_connecting": {
+            "med": 0,
+            "max": 0.7466,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.0012760833333333333,
+            "min": 0
+        },
+        "http_req_receiving": {
+            "med": 0.18355,
+            "max": 13.696102,
+            "p(90)": 0.28425999999999996,
+            "p(95)": 0.37033004999999986,
+            "avg": 0.2265389744444437,
+            "min": 0.0498
+        },
+        "vus_max": {
+            "value": 20,
+            "min": 20,
+            "max": 20
+        },
+        "http_reqs": {
+            "count": 3600,
+            "rate": 117.34665868270642
+        },
+        "vus": {
+            "value": 20,
+            "min": 20,
+            "max": 20
+        },
+        "http_req_duration{expected_response:true}": {
+            "min": 26.188703,
+            "med": 152.2623715,
+            "max": 602.285376,
+            "p(90)": 220.5155689,
+            "p(95)": 272.05426229999955,
+            "avg": 167.08030453222213
+        },
+        "http_req_tls_handshaking": {
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0
+        },
+        "iteration_duration": {
+            "p(90)": 220.777237,
+            "p(95)": 271.2787279999999,
+            "avg": 167.3922215432068,
+            "min": 27.273303,
+            "med": 152.57492,
+            "max": 602.652977
+        },
+        "http_req_sending": {
+            "max": 3.743101,
+            "p(90)": 0.07951,
+            "p(95)": 0.0952,
+            "avg": 0.04985081055555559,
+            "min": 0.0095,
+            "med": 0.032049999999999995
+        },
+        "data_received": {
+            "rate": 627096.0457118002,
+            "count": 19238262
+        }
+    },
+    "setup_data": {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTg2NDkwNjEsImV4cCI6MTc5ODY0OTk2MSwic3ViIjoiMTg1NGNkZWQtNmVkOC00MjhhLWI5ZmMtOTM1ZDBhOGNiMzhkIn0.JJxMHmJ2ZWO1S1xod94i_GDGxgW-iy9MTuWyQxjSgsE"
+    },
+    "root_group": {
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "dashboard : statut 200": {
+                    "path": "::dashboard : statut 200",
+                    "id": "59df89df3ab51f574cade8b9c9e313ae",
+                    "passes": 3599,
+                    "fails": 0,
+                    "name": "dashboard : statut 200"
+                }
+            },
+        "name": "",
+        "path": ""
+    }
+}

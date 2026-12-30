@@ -12,7 +12,8 @@
     "postinstall": "prisma generate",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "db:seed": "tsx prisma/seed.ts"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",

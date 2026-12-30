@@ -1,0 +1,52 @@
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{name:create}
+    ✓ 'p(95)<300' p(95)=208.08ms
+
+    http_req_duration{name:delete}
+    ✓ 'p(95)<300' p(95)=106.91ms
+
+    http_req_duration{name:update}
+    ✓ 'p(95)<300' p(95)=188.94ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 4120    133.338953/s
+    checks_succeeded...: 100.00% 4120 out of 4120
+    checks_failed......: 0.00%   0 out of 4120
+
+    ✓ projects : statut 200
+    ✓ create : statut 201
+    ✓ update : statut 200
+    ✓ delete : statut 204
+
+    HTTP
+    http_req_duration..............: avg=72.71ms  min=15.96ms  med=57.86ms max=748.74ms p(90)=129.89ms p(95)=174.86ms
+      { expected_response:true }...: avg=72.71ms  min=15.96ms  med=57.86ms max=748.74ms p(90)=129.89ms p(95)=174.86ms
+      { name:create }..............: avg=84.62ms  min=34.13ms  med=65.62ms max=395.61ms p(90)=147.57ms p(95)=208.08ms
+      { name:delete }..............: avg=48.77ms  min=15.96ms  med=38.57ms max=213ms    p(90)=83.32ms  p(95)=106.91ms
+      { name:update }..............: avg=84.29ms  min=25.79ms  med=66.81ms max=367.56ms p(90)=149.08ms p(95)=188.94ms
+    http_req_failed................: 0.00%  0 out of 4121
+    http_reqs......................: 4121   133.371317/s
+
+    EXECUTION
+    iteration_duration.............: avg=219.05ms min=106.12ms med=172.3ms max=785.6ms  p(90)=387.01ms p(95)=485.46ms
+    iterations.....................: 1373   44.43553/s
+    vus............................: 10     min=10        max=10
+    vus_max........................: 10     min=10        max=10
+
+    NETWORK
+    data_received..................: 4.6 MB 151 kB/s
+    data_sent......................: 1.8 MB 57 kB/s
+
+
+

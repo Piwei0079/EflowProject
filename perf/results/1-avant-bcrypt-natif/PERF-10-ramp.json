@@ -1,0 +1,200 @@
+{
+    "metrics": {
+        "http_req_tls_handshaking": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0
+        },
+        "http_req_waiting": {
+            "min": 4.637401,
+            "med": 275.8479555,
+            "max": 1759.498382,
+            "p(90)": 778.891957,
+            "p(95)": 933.8960634999995,
+            "avg": 354.1766609733983
+        },
+        "http_req_receiving": {
+            "med": 0.2416,
+            "max": 34.892649,
+            "p(90)": 0.50436,
+            "p(95)": 0.7123099999999994,
+            "avg": 0.3213427504655494,
+            "min": 0.0497
+        },
+        "http_req_blocked": {
+            "med": 0.0078,
+            "max": 4.2748,
+            "p(90)": 0.0138,
+            "p(95)": 0.0223,
+            "avg": 0.015254269486565622,
+            "min": 0.0026
+        },
+        "checks": {
+            "passes": 7517,
+            "fails": 0,
+            "thresholds": {
+                "rate>0.99": false
+            },
+            "value": 1
+        },
+        "http_req_duration{group:::parcours}": {
+            "max": 1761.527181,
+            "p(90)": 779.313487,
+            "p(95)": 934.2206775,
+            "avg": 354.58004269026117,
+            "min": 4.719001,
+            "med": 276.1216555,
+            "thresholds": {
+                "p(95)<800": true
+            }
+        },
+        "http_req_duration": {
+            "avg": 354.55350552753436,
+            "min": 4.719001,
+            "med": 276.1216555,
+            "max": 1761.527181,
+            "p(90)": 779.2279870000001,
+            "p(95)": 934.0785384999995
+        },
+        "iterations": {
+            "count": 1879,
+            "rate": 15.538795524879626
+        },
+        "http_req_sending": {
+            "p(90)": 0.0933,
+            "p(95)": 0.11971499999999996,
+            "avg": 0.055501803671189294,
+            "min": 0.0084,
+            "med": 0.038349999999999995,
+            "max": 4.3809
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 7518,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_req_connecting": {
+            "med": 0,
+            "max": 4.0986,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.003630008246874169,
+            "min": 0
+        },
+        "data_sent": {
+            "count": 2328572,
+            "rate": 19256.62808566259
+        },
+        "iteration_duration": {
+            "med": 2299.225078,
+            "max": 4924.051069,
+            "p(90)": 3687.0265360000003,
+            "p(95)": 3935.8587426,
+            "avg": 2420.8866464757893,
+            "min": 1038.065553
+        },
+        "data_received": {
+            "count": 537238929,
+            "rate": 4442813.127054988
+        },
+        "http_reqs": {
+            "rate": 62.17172153062535,
+            "count": 7518
+        },
+        "vus": {
+            "value": 3,
+            "min": 1,
+            "max": 50
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 354.55350552753436,
+            "min": 4.719001,
+            "med": 276.1216555,
+            "max": 1761.527181,
+            "p(90)": 779.2279870000001,
+            "p(95)": 934.0785384999995
+        },
+        "group_duration": {
+            "p(90)": 2686.4704558000003,
+            "p(95)": 2934.7726070999997,
+            "avg": 1419.8298702506659,
+            "min": 37.393602,
+            "med": 1298.854399,
+            "max": 3922.944136
+        },
+        "vus_max": {
+            "value": 50,
+            "min": 50,
+            "max": 50
+        }
+    },
+    "setup_data": {
+        "projectId": "441f58d0-d1a7-4bb7-a034-62252ae1dc00",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTg2NDkxMjQsImV4cCI6MTc5ODY1MDAyNCwic3ViIjoiMTg1NGNkZWQtNmVkOC00MjhhLWI5ZmMtOTM1ZDBhOGNiMzhkIn0.vNPiq1VuxFnBKDW5gIjosgWVvhv_UUUKdTyk5wfG2mc"
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "setup": {
+                "checks": {
+                    "projects : statut 200": {
+                        "name": "projects : statut 200",
+                        "path": "::setup::projects : statut 200",
+                        "id": "d6c1dbe3c9586dad8214ee8413d11a21",
+                        "passes": 1,
+                        "fails": 0
+                    }
+                },
+                "name": "setup",
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {}
+            },
+            "parcours": {
+                "name": "parcours",
+                "path": "::parcours",
+                "id": "e8e6624dcf4ad0d71c3e9080c22f0c62",
+                "groups": {},
+                "checks": {
+                        "dashboard : statut 200": {
+                            "fails": 0,
+                            "name": "dashboard : statut 200",
+                            "path": "::parcours::dashboard : statut 200",
+                            "id": "1926df2046ddbd6a7f0c7f8e1fa687b4",
+                            "passes": 1879
+                        },
+                        "projects : statut 200": {
+                            "fails": 0,
+                            "name": "projects : statut 200",
+                            "path": "::parcours::projects : statut 200",
+                            "id": "170161fd442d7a41309c5a25cc16ad8a",
+                            "passes": 1879
+                        },
+                        "kanban : statut 200": {
+                            "name": "kanban : statut 200",
+                            "path": "::parcours::kanban : statut 200",
+                            "id": "c16a42d4b69d57f7e0cd3a3d82ef2ee1",
+                            "passes": 1879,
+                            "fails": 0
+                        },
+                        "filters : statut 200": {
+                            "fails": 0,
+                            "name": "filters : statut 200",
+                            "path": "::parcours::filters : statut 200",
+                            "id": "c09c9977e6f97eefcc540cdd51147835",
+                            "passes": 1879
+                        }
+                    }
+            }
+        },
+        "checks": {}
+    }
+}
