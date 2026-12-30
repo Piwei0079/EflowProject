@@ -8,6 +8,9 @@ import type {
   UpdateTaskInput,
 } from '@eflowproject/shared'
 import { Prisma } from '../../generated/prisma/client'
+import type { TaskQuery } from '@eflowproject/shared'
+import { buildTaskWhere } from './task-query'
+
 export const taskNotFound = () => new AppError(404, 'TASK_NOT_FOUND', 'Tache introuvable')
 const assigneeNotMember = () =>
   new AppError(400, 'ASSIGNEE_NOT_MEMBER', 'Le responsable doit etre membre du projet')
@@ -81,13 +84,13 @@ export async function createTask(projectId: string, creatorId: string, input: Cr
   return toTask(row)
 }
 
-export async function listProjectTasks(projectId: string) {
+export async function listTasks(userId: string, query: TaskQuery) {
+  const today = todayUtc()
   const rows = await prisma.task.findMany({
-    where: { projectId },
+    where: buildTaskWhere(userId, query, today),
     include: taskInclude,
     orderBy: taskOrderBy,
   })
-  const today = todayUtc()
   return rows.map((row) => toTask(row, today))
 }
 

@@ -9,7 +9,15 @@ import { Prisma } from '../../generated/prisma/client'
 import { AppError } from '../../lib/errors'
 import { prisma } from '../../lib/prisma'
 
-const BCRYPT_ROUNDS = 12
+// const BCRYPT_ROUNDS = 12
+// 12 tours en production. Seulement en test (NODE_ENV=test, fixe par Vitest),
+// BCRYPT_ROUNDS peut baisser le cout pour accelerer la suite
+export function bcryptRounds(env: NodeJS.ProcessEnv = process.env) {
+  if (env.NODE_ENV === 'test' && env.BCRYPT_ROUNDS) return Number(env.BCRYPT_ROUNDS)
+  return 12
+}
+
+const BCRYPT_ROUNDS = bcryptRounds()
 
 export const publicUserSelect = {
   id: true,

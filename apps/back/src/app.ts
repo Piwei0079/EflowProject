@@ -5,6 +5,7 @@ import { authRouter } from './modules/auth/auth.routes'
 import cookieParser from 'cookie-parser'
 import helmet from 'helmet'
 import { projectsRouter } from './modules/projects/project.routes'
+import { tasksRouter } from './modules/tasks/task.routes'
 
 export function createApp() {
   const app = express()
@@ -24,6 +25,7 @@ export function createApp() {
 
   app.use('/api/auth', authRouter)
   app.use('/api/projects', projectsRouter)
+  app.use('/api/tasks', tasksRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)
