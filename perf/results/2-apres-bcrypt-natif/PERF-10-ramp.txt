@@ -1,0 +1,44 @@
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{group:::parcours}
+    ✓ 'p(95)<800' p(95)=754.76ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 8861    73.401621/s
+    checks_succeeded...: 100.00% 8861 out of 8861
+    checks_failed......: 0.00%   0 out of 8861
+
+    ✓ projects : statut 200
+    ✓ dashboard : statut 200
+    ✓ kanban : statut 200
+    ✓ filters : statut 200
+
+    HTTP
+    http_req_duration..............: avg=262.31ms min=3.37ms med=206.18ms max=1.64s p(90)=591.79ms p(95)=754.66ms
+      { expected_response:true }...: avg=262.31ms min=3.37ms med=206.18ms max=1.64s p(90)=591.79ms p(95)=754.66ms
+      { group:::parcours }.........: avg=262.31ms min=3.37ms med=206.18ms max=1.64s p(90)=591.95ms p(95)=754.76ms
+    http_req_failed................: 0.00%  0 out of 8862
+    http_reqs......................: 8862   73.409905/s
+
+    EXECUTION
+    iteration_duration.............: avg=2.05s    min=1.02s  med=2.02s    max=4.71s p(90)=3.06s    p(95)=3.6s    
+    iterations.....................: 2215   18.348334/s
+    vus............................: 2      min=1         max=50
+    vus_max........................: 50     min=50        max=50
+
+    NETWORK
+    data_received..................: 633 MB 5.2 MB/s
+    data_sent......................: 2.7 MB 23 kB/s
+
+
+

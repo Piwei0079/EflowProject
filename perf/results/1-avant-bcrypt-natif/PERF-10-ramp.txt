@@ -1,0 +1,45 @@
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{group:::parcours}
+    ✗ 'p(95)<800' p(95)=934.22ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 7517    62.163452/s
+    checks_succeeded...: 100.00% 7517 out of 7517
+    checks_failed......: 0.00%   0 out of 7517
+
+    ✓ projects : statut 200
+    ✓ dashboard : statut 200
+    ✓ kanban : statut 200
+    ✓ filters : statut 200
+
+    HTTP
+    http_req_duration..............: avg=354.55ms min=4.71ms med=276.12ms max=1.76s p(90)=779.22ms p(95)=934.07ms
+      { expected_response:true }...: avg=354.55ms min=4.71ms med=276.12ms max=1.76s p(90)=779.22ms p(95)=934.07ms
+      { group:::parcours }.........: avg=354.58ms min=4.71ms med=276.12ms max=1.76s p(90)=779.31ms p(95)=934.22ms
+    http_req_failed................: 0.00%  0 out of 7518
+    http_reqs......................: 7518   62.171722/s
+
+    EXECUTION
+    iteration_duration.............: avg=2.42s    min=1.03s  med=2.29s    max=4.92s p(90)=3.68s    p(95)=3.93s   
+    iterations.....................: 1879   15.538796/s
+    vus............................: 3      min=1         max=50
+    vus_max........................: 50     min=50        max=50
+
+    NETWORK
+    data_received..................: 537 MB 4.4 MB/s
+    data_sent......................: 2.3 MB 19 kB/s
+
+
+
+time="2026-12-30T17:47:25+01:00" level=error msg="thresholds on metrics 'http_req_duration{group:::parcours}' have been crossed"
