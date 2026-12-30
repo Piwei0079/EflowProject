@@ -101,6 +101,16 @@ describe('GET /api/auth/me', () => {
     expect(res.status).toBe(401)
   })
 
+  it('SEC-AUTH-28 : token bien signe mais sans sub (identifiant) -> 401', async () => {
+    // Signature valide, mais aucun utilisateur designe : le serveur ne doit pas l'accepter
+    const token = jwt.sign({}, SECRET, { algorithm: 'HS256', expiresIn: 900 })
+
+    const res = await meWithToken(token)
+
+    expect(res.status).toBe(401)
+    expect(res.body).toEqual(unauthenticated)
+  })
+
   it('SEC-AUTH-10 : token expire -> 401', async () => {
     const token = jwt.sign({}, SECRET, { subject: userId, expiresIn: -10 })
 

@@ -150,4 +150,25 @@ describe('PATCH /api/auth/me et /api/auth/me/password', () => {
     expect(user?.passwordHash).toMatch(/^\$2[aby]\$\d{2}\$/)
     expect(await bcrypt.compare(newPassword, user!.passwordHash)).toBe(true)
   })
+
+  it('SEC-AUTH-29 : compte supprime pendant la session -> PATCH /me renvoie 401', async () => {
+    // Le JWT reste valide 15 min apres la suppression : la base doit avoir le dernier mot
+    await prisma.user.deleteMany({ where: { email: account.email } })
+
+    const res = await agent.patch('/api/auth/me').send({ name: 'Fantome' })
+
+    expect(res.status).toBe(401)
+    expect(res.body.error.code).toBe('UNAUTHENTICATED')
+  })
+
+  it('SEC-AUTH-30 : compte supprime pendant la session -> PATCH /me/password renvoie 401', async () => {
+    await prisma.user.deleteMany({ where: { email: account.email } })
+
+    const res = await agent
+      .patch('/api/auth/me/password')
+      .send({ currentPassword: account.password, newPassword })
+
+    expect(res.status).toBe(401)
+    expect(res.body.error.code).toBe('UNAUTHENTICATED')
+  })
 })
