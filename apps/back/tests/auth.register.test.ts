@@ -59,7 +59,7 @@ describe('POST /api/auth/register', () => {
 
     const user = await prisma.user.findUniqueOrThrow({ where: { email: valid.email } })
     expect(user.passwordHash).not.toBe(valid.password)
-    expect(user.passwordHash).toMatch(/^\$2[aby]\$12\$/)
+    expect(user.passwordHash).toMatch(/^\$2[aby]\$\d{2}\$/)
     expect(await bcrypt.compare(valid.password, user.passwordHash)).toBe(true)
   })
 

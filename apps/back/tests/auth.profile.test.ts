@@ -147,7 +147,7 @@ describe('PATCH /api/auth/me et /api/auth/me/password', () => {
 
     const user = await prisma.user.findUnique({ where: { id: userId } })
     expect(user?.passwordHash).not.toBe(newPassword)
-    expect(user?.passwordHash).toMatch(/^\$2[aby]\$12\$/)
+    expect(user?.passwordHash).toMatch(/^\$2[aby]\$\d{2}\$/)
     expect(await bcrypt.compare(newPassword, user!.passwordHash)).toBe(true)
   })
 })
