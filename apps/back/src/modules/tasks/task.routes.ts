@@ -1,13 +1,14 @@
 import { Router } from 'express'
 import type { Request } from 'express'
-import { createTaskSchema, updateTaskSchema } from '@eflowproject/shared'
+import { createTaskSchema, taskQuerySchema, updateTaskSchema } from '@eflowproject/shared'
+import { requireAuth } from '../../middlewares/requires-auth'
 import { requireProjectRole } from '../../middlewares/require-project-role'
-import { validate } from '../../middlewares/validate'
+import { parseOrThrow, validate } from '../../middlewares/validate'
 import {
   createTask,
   deleteTask,
   getTask,
-  listProjectTasks,
+  listTasks,
   taskNotFound,
   updateTask,
 } from './task.service'
@@ -21,7 +22,9 @@ function taskIdParam(req: Request) {
 }
 
 projectTasksRouter.get('/', requireProjectRole('ADMIN', 'MEMBER'), async (req, res) => {
-  const tasks = await listProjectTasks(req.projectId!)
+  const query = parseOrThrow(taskQuerySchema, req.query)
+  // Le projet de l'URL l'emporte sur un eventuel ?projectId=
+  const tasks = await listTasks(req.userId!, { ...query, projectId: req.projectId! })
   res.json({ tasks })
 })
 
@@ -54,4 +57,15 @@ projectTasksRouter.patch(
 projectTasksRouter.delete('/:taskId', requireProjectRole('ADMIN', 'MEMBER'), async (req, res) => {
   await deleteTask(req.projectId!, taskIdParam(req), req.userId!, req.projectRole!)
   res.status(204).end()
+})
+
+// GET /api/tasks : les taches de tous mes projets, avec filtres
+export const tasksRouter = Router()
+
+tasksRouter.use(requireAuth)
+
+tasksRouter.get('/', async (req, res) => {
+  const query = parseOrThrow(taskQuerySchema, req.query)
+  const tasks = await listTasks(req.userId!, query)
+  res.json({ tasks })
 })
