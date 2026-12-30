@@ -1,5 +1,5 @@
 import 'dotenv/config'
-import bcrypt from 'bcryptjs'
+import bcrypt from 'bcrypt'
 import { prisma } from '../src/lib/prisma'
 
 // Jeu de donnees reproductible : comptes de demonstration (soutenance, E2E)
